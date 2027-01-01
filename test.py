@@ -390,7 +390,9 @@ class BookTest(unittest.TestCase):
                     if mode is Mode.PAINTING:
                         figures.percent = dice.random()
                 game.drop(player, figures)
-                game.book(self.lobby)
+                certain = game.book(self.lobby)
+                if certain and not game.over:
+                    self.same_so_far(game, seats, start)
         for player, place in game.places().items():
             seats[player].place = place
         record = gibo.Record(gibo.MODES[list(Mode).index(mode)], start, "0" * 64,
@@ -399,6 +401,20 @@ class BookTest(unittest.TestCase):
         gibo.parse(record.write())
         self.records.append(record)
         self.assertEqual(self.book.count(record), not game.void)
+
+    def same_so_far(self, game, seats, start):
+        """Those that are out have what they will have when the record is whole."""
+        for player, place in game.places().items():
+            seats[player].place = place
+        record = gibo.Record(gibo.MODES[list(Mode).index(game.mode)], start, "0" * 64,
+                             list(seats.values()), int(game.host is not None),
+                             ms=(self.lobby.now - start) * 1000)
+        book = deepcopy(self.book)
+        book.count(record, {seats[player].seat for player in game.results})
+        for player in game.teams:
+            counted = book.players[self.KEYS[player.account]].profile
+            self.assertEqual((counted.record, counted.points),
+                             (player.profile.record, player.profile.points))
 
     def same(self):
         for number, player in self.lobby.players.items():

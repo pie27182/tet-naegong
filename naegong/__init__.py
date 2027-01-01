@@ -48,8 +48,9 @@ class Book:
         player.profile.update(max(now, player.profile.now))
         return player
 
-    def count(self, record: gibo.Record) -> bool:
-        """One more, in the order of counting(). Whether it has changed anything."""
+    def count(self, record: gibo.Record, out: set[int] | None = None) -> bool:
+        """One more, in the order of counting(). Whether it has changed anything. Of a game that
+        still goes on only the seats count that are out, as their places are certain."""
         if record.mode == "deed":
             try:
                 self.deed(record)
@@ -62,9 +63,9 @@ class Book:
                 gibo.SINGLE.index(record.mode),
                 seat.score if record.mode != "forty" else seat.ms if seat.lines >= 40 else 0)
             return True
-        return self.game(record)
+        return self.game(record, out)
 
-    def game(self, record: gibo.Record) -> bool:
+    def game(self, record: gibo.Record, out: set[int] | None) -> bool:
         ratings, sides = {}, defaultdict(list)
         for seat in record.seats:
             ratings[seat.key] = self.player(seat.key, record.time).profile.record.rating
@@ -77,7 +78,7 @@ class Book:
                          or seat.team and other.team == seat.team)
             profile = self.player(seat.key, record.time + ms // 1000).profile
             profile.cubes += seat.cube
-            if counts:
+            if counts and (out is None or seat.seat in out):
                 left = seat.how == "left"
                 figures = None if left else Figures(
                     lines=seat.lines, speed=seat.speed / 1000, attack_lines=seat.sent,
