@@ -1,5 +1,5 @@
-"""naegong (내공): what games and deeds make of the players. The rules are those of tet4-server; this
-counts by them from gibo records, so that whoever has the same records has the same ranking."""
+"""naegong (내공): what games and deeds make of the players. The rules are those of tet4-server;
+this counts by them from gibo records, so that whoever has the same records has the same ranking."""
 import re
 from collections import defaultdict
 from copy import deepcopy
@@ -23,9 +23,16 @@ COUNT = re.compile("[1-9][0-9]{0,8}")
 @dataclass
 class Player:
     key: str
+    account: str = ""
     name: str = ""                          # the nickname; "" until it has chosen one
     gender: str = "M"
+    friends: set = field(default_factory=set)       # whom it has asked; they are if both have
     profile: Profile = field(default_factory=Profile)
+
+    @property
+    def names(self) -> list[str]:
+        """What nobody else can have: its account as @alice, its nickname as it is."""
+        return [f"@{self.account}"] * bool(self.account) + [self.name] * bool(self.name)
 
 
 class Book:
@@ -33,7 +40,7 @@ class Book:
 
     def __init__(self):
         self.players: dict[str, Player] = {}        # by key
-        self.names: dict[str, str] = {}             # the key that has a nickname
+        self.names: dict[str, str] = {}             # the key that has one of Player.names
 
     def player(self, key: str, now: float) -> Player:
         """As it is then. Time does not go back: a game counts from its start, and ends later."""
@@ -86,13 +93,19 @@ class Book:
         profile, word, _, rest = deepcopy(player.profile), *record.deed.partition(" ")
         words, name = rest.split(" "), player.name
         match word, words:
-            case "enter", [("M" | "F") as gender, name] if not player.name:
-                self.free(name)
-                player.gender = gender
+            case "enter", [("M" | "F") as gender, account] if not player.account:
+                self.free(f"@{account}")
+                player.gender, player.account = gender, account
+                self.names[f"@{account}"] = seat.key
             case "name", [name]:
                 self.free(name)
                 if player.name:
                     profile.spend(NICKNAME_CHANGE)
+            case "friend", [key] if key in self.players and key not in (seat.key, *player.friends):
+                player.friends.add(key)
+            case "part", [key] if key in self.players:
+                player.friends.discard(key)
+                self.players[key].friends.discard(seat.key)
             case "buy", [code, number]:
                 profile.buy(product(code), count(number))
             case "give", [code, number, key, *message]:

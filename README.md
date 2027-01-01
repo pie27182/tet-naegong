@@ -23,12 +23,13 @@ Python 3.10 or later, [tet-gibo][gibo], and nothing else:
 
 ## Deeds
 
-What a player does between games is a record as well. It happens as a whole, or not at all.
+Nobody else can have a name that is taken: [bang] sees to that. What a player does between games is a record as well. It happens as a whole, or not at all.
 
 | | |
 |---|---|
-| `enter F NAME` | a new player: `F` or `M`, and the nickname. Nobody else can have it: bang sees to that |
-| `name NAME` | another nickname, for the item T10020 |
+| `enter F ACCOUNT` | a new player: `F` or `M`, and the name that it logs in with |
+| `name NAME` | its nickname. The first is free, another one takes the item T10020 |
+| `friend KEY`, `part KEY` | asks another player or agrees to being asked; does not want it any more |
 | `buy GOOD N` | a GOOD is a code of `goods.txt` with its period: `PF0HT10005D003` |
 | `give GOOD N KEY WORDS` | to another player |
 | `take GIFT` | out of the gift box |
@@ -42,4 +43,5 @@ What a player does between games is a record as well. It happens as a whole, or 
 Who seals records is believed, so a place counts only those of judges whom it trusts.
 
 [tet4-server]: https://github.com/pie27182/tet4-server
+[bang]: https://github.com/pie27182/tet-bang
 [gibo]: https://github.com/pie27182/tet-gibo

@@ -362,6 +362,7 @@ class BookTest(unittest.TestCase):
     def enter(self, *names):
         for number, name in enumerate(names):
             self.assertTrue(self.deed(number, f"enter M {name}"))
+            self.assertTrue(self.deed(number, f"name {name}"))
             self.lobby.players[number] = Player(number, name, profile=deepcopy(
                 self.book.players[self.KEYS[number]].profile))
 
@@ -451,17 +452,35 @@ class BookTest(unittest.TestCase):
             again.count(record)
         self.assertEqual(again.players, self.book.players)
 
-    def test_nicknames(self):
+    def test_names(self):
         self.assertTrue(self.deed(0, "enter F alice"))
+        self.assertFalse(self.deed(0, "enter F alice2"))
         self.assertFalse(self.deed(1, "enter M alice"))
         self.assertTrue(self.deed(1, "enter M bob"))
+        self.assertTrue(self.deed(0, "name alice"))
+        self.assertFalse(self.deed(1, "name alice"))
+        self.assertTrue(self.deed(1, "name Bob"))
         self.assertFalse(self.deed(0, "name carol"))            # there is an item for it
         self.assertTrue(self.deed(0, "grant-item PF0HT10020C001"))
-        self.assertFalse(self.deed(0, "name bob"))
+        self.assertFalse(self.deed(0, "name Bob"))
         self.assertTrue(self.deed(0, "name carol"))
-        self.assertEqual(self.book.names, {"carol": self.KEYS[0], "bob": self.KEYS[1]})
-        self.assertEqual(self.book.players[self.KEYS[0]].gender, "F")
-        self.assertEqual(self.book.players[self.KEYS[0]].profile.items, {})
+        self.assertEqual(self.book.names, {"carol": self.KEYS[0], "@alice": self.KEYS[0],
+                                           "Bob": self.KEYS[1], "@bob": self.KEYS[1]})
+        alice = self.book.players[self.KEYS[0]]
+        self.assertEqual((alice.gender, alice.names, alice.profile.items),
+                         ("F", ["@alice", "carol"], {}))
+
+    def test_friends(self):
+        self.enter("alice", "bob")
+        alice, bob = (self.book.players[key] for key in self.KEYS[:2])
+        self.assertFalse(self.deed(0, f"friend {self.KEYS[0]}"))
+        self.assertFalse(self.deed(0, f"friend {self.KEYS[2]}"))
+        self.assertTrue(self.deed(0, f"friend {self.KEYS[1]}"))
+        self.assertFalse(self.deed(0, f"friend {self.KEYS[1]}"))
+        self.assertTrue(self.deed(1, f"friend {self.KEYS[0]}"))
+        self.assertEqual((alice.friends, bob.friends), ({bob.key}, {alice.key}))
+        self.assertTrue(self.deed(1, f"part {self.KEYS[0]}"))
+        self.assertEqual((alice.friends, bob.friends), (set(), set()))
 
     def test_gifts(self):
         self.enter("alice", "bob")
