@@ -7,11 +7,11 @@ from dataclasses import dataclass, field
 
 import gibo
 
+from . import match
 from .goods import HAMMER, NICKNAME_CHANGE, PRODUCTS
 from .match import Figures, Match, Mode, Result, bring
 from .profile import Profile, Refused
 from .rating import GRADES, change, grade
-from .settings import SHORTEST_GAME
 
 __all__ = ("GRADES", "Book", "Figures", "Match", "Mode", "Player", "Profile", "Refused", "Result",
            "change", "counting", "grade")
@@ -170,7 +170,7 @@ def count(number: str, form=COUNT) -> int:
 def void(record: gibo.Record) -> bool:
     """As Match.void has it."""
     stayed = [seat for seat in record.seats if seat.how != "left"]
-    return record.ms < SHORTEST_GAME * 1000 or (
+    return record.ms < match.SHORTEST_GAME * 1000 or (
         all(seat.team for seat in record.seats)
         and sum(seat.lines for seat in stayed) <= len(record.seats)
         and not (record.mode == "race" and any(seat.score for seat in stayed)))

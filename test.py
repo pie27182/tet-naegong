@@ -3,7 +3,6 @@ records of games and deeds give the same as playing them did."""
 import random
 import unittest
 from collections import defaultdict
-from contextlib import contextmanager
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest import mock
@@ -27,11 +26,10 @@ class Lobby:
     def __init__(self):
         self.now, self.players = NOW, {}
 
-    @contextmanager
-    def changing(self, name):
+    def bring(self, game, name, bring):
         profile = self.players[name].profile
         profile.update(self.now)
-        yield [profile]
+        return bring(profile)
 
 
 def Player(account, name="", gender="M", profile=None):
@@ -371,8 +369,7 @@ class BookTest(unittest.TestCase):
         self.lobby.now += dice.randrange(5, 40000)
         start, those = self.lobby.now, dice.sample(list(self.lobby.players.values()), len(teams))
         for player in those:
-            with self.lobby.changing(player.account):
-                pass
+            player.profile.update(self.lobby.now)
         with mock.patch.object(match.time, "monotonic", lambda: self.lobby.now):
             game = Match(mode, dict(zip(those, teams)), those[0] if host else None)
             seats = {player: gibo.Seat(number, team, self.KEYS[player.account], "-", player.name)
