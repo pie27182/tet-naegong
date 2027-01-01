@@ -7,8 +7,8 @@ from itertools import accumulate
 
 import gibo
 
-from .settings import (CLUB_LEAST, DAILY_POINTS, DAILY_ROOMS, GIFT_DAYS, GRADE_REWARD,
-                       START_POINTS)
+from .settings import (ATTENDANCE, CLUB_LEAST, DAILY_POINTS, DAILY_ROOMS, GIFT_DAYS, GRADE_REWARD,
+                       SCHOOL_DAYS, START_POINTS)
 from .goods import (ADDED_RATING, CUBE, EMBLEM, GRADE_EMBLEM, HAMMER, LIMITS, NO_RATING,
                     PRODUCTS, RECORD_ERASER, ROOM_HOSTS, SLOTS, THIRTY_DAYS, TITLE, Product)
 from .missions import MISSION_OF, MISSIONS
@@ -16,6 +16,7 @@ from .rating import grade
 
 MARATHON, FORTY_LINES, ULTRA = range(3)     # the Single Modes
 FOR_EVER = 4102412399           # the end of 2099 in Korea
+SCHOOLS = ("elementary", "middle", "high", "university")
 
 
 class Refused(Exception):
@@ -94,6 +95,14 @@ class Solo:
 
 
 @dataclass
+class Day:
+    """What a player did on a day."""
+    games: int = 0
+    gained: int = 0             # the 내공 won in games, without what was lost
+    rating: int = 0             # after the last one
+
+
+@dataclass
 class Profile:
     points: int = START_POINTS
     items: dict[str, Item] = field(default_factory=dict)
@@ -101,7 +110,14 @@ class Profile:
     title: str = ""
     guild: str = ""             # its name; whoever has the same is in it, too
     school: str = ""            # its name; "" when no school
-    school_rank: int = 0        # in it; 0 when not ranked
+    school_rank: int = 0        # in it; 0 when not ranked. Of a school that has a kind it is not
+                                # here: ranks.py counts it
+    school_kind: str = ""       # one of SCHOOLS, if the player has entered it on the web site
+    school_since: float = 0
+    schools: dict[str, dict[str, int]] = field(default_factory=dict)
+                                # the 내공 won for each school ("high 서울고등학교"), by month
+    days: dict[str, Day] = field(default_factory=dict)      # with a game, this month and the last
+    attended: list[str] = field(default_factory=list)       # gifts taken for them: "2027-01 10"
     record: Record = field(default_factory=Record)
     solo: list[Solo] = field(default_factory=lambda: [Solo(), Solo(), Solo()])
     cubes: int = 0              # Happy Cubes to open
@@ -124,6 +140,7 @@ class Profile:
             profile.gifts = [Gift(**gift) for gift in profile.gifts]
             profile.payments = [Payment(**payment) for payment in profile.payments]
             profile.solo = [Solo(**solo) for solo in profile.solo]
+            profile.days = {day: Day(**each) for day, each in profile.days.items()}
         profile.update(now)
         return profile
 
@@ -155,6 +172,39 @@ class Profile:
             self.title = ""
         if self.day != today:
             self.day, self.rooms, self.earned = today, 0, 0
+
+    def attend(self, gained: int = 0) -> None:
+        """A game is over that brought so much 내공: the day counts, and the school has its part."""
+        months = sorted({day[:7] for day in (*self.days, self.day)})[-2:]
+        self.days = {day: each for day, each in self.days.items() if day[:7] in months}
+        today = self.days.setdefault(self.day, Day())
+        today.games += 1
+        today.gained += max(gained, 0)
+        today.rating = self.record.rating
+        if self.school_kind and gained > 0:
+            won = self.schools.setdefault(self.day[:7], {})
+            school = f"{self.school_kind} {self.school}"
+            won[school] = won.get(school, 0) + gained
+
+    @property
+    def month(self) -> dict[str, Day]:
+        """The days with a game of this month."""
+        return {day: each for day, each in self.days.items() if day[:7] == self.day[:7]}
+
+    def take_attendance(self, days: int, name: str) -> None:
+        """The gift for so many days of this month."""
+        gift = f"{self.day[:7]} {days}"
+        if days not in ATTENDANCE or len(self.month) < days or gift in self.attended:
+            raise Refused
+        self.attended = [*self.attended, gift][-2 * len(ATTENDANCE):]
+        self.give(ATTENDANCE[days], name)
+
+    def enter_school(self, kind: str, name: str) -> None:
+        if (kind not in SCHOOLS or not name or (kind, name) == (self.school_kind, self.school)
+                or self.school_since and self.now < self.school_since + SCHOOL_DAYS * 86400):
+            raise Refused
+        self.school_kind, self.school, self.school_rank = kind, name, 0
+        self.school_since = self.now
 
     @property
     def effects(self) -> set[str]:
@@ -307,6 +357,7 @@ class Profile:
         """A Single Mode game is over; result 0: the forty lines were not cleared."""
         solo = self.solo[mode]
         solo.plays += 1
+        self.attend()
         if result:
             solo.top = sorted([*solo.top, [result, time.strftime(
                 "%Y.%m.%d", time.gmtime(self.now + 9 * 3600))]],

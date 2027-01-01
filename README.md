@@ -21,6 +21,8 @@ Python 3.10 or later, [tet-gibo][gibo], and nothing else:
 
     pip install git+https://github.com/pie27182/tet-naegong
 
+`ranks.py` has the rankings of the original's web site: schools, the day's, and those of speed, attack and wins.
+
 ## Deeds
 
 Nobody else can have a name that is taken: [bang] sees to that. What a player does between games is a record as well. It happens as a whole, or not at all.
@@ -37,7 +39,10 @@ Nobody else can have a name that is taken: [bang] sees to that. What a player do
 | `wear EMBLEM TITLE`, `drop ITEM` | "-": no title |
 | `leave`, `stay` | whether the club is paid again after its thirty days |
 | `room` | one of the day's rooms |
-| `guild NAME`, `school RANK NAME` | |
+| `guild NAME`, `school RANK NAME` | the latter from an operator |
+| `enrol KIND NAME` | into a school: `elementary`, `middle`, `high` or `university` |
+| `attend N` | the gift for N days with a game in this month |
+| `post`, `reply`, `like`, `hide`, `vote` and, from an operator, `poll`, `remove` | for the boards of the web site. They count for nothing here: gate's `board.py` reads them |
 | `grant-tp N`, `grant-cubes N`, `grant-item GOOD` | from an operator |
 
 Who seals records is believed, so a place counts only those of judges whom it trusts.

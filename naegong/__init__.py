@@ -135,6 +135,13 @@ class Book:
             case "school", [rank, *school]:
                 profile.school = " ".join(school)
                 profile.school_rank = count(rank, "[0-9]{1,9}")
+                profile.school_kind = ""
+            case "enrol", [kind, *school]:
+                profile.enter_school(kind, " ".join(school))
+            case "attend", [days]:
+                profile.take_attendance(count(days), player.name)
+            case ("post" | "reply" | "like" | "hide" | "vote" | "poll" | "remove"), _ if name:
+                pass                        # for the boards, which gate has
             case "grant-tp", [amount]:
                 profile.points += count(amount)
             case "grant-cubes", [amount]:
