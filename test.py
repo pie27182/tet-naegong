@@ -599,7 +599,8 @@ class BookTest(unittest.TestCase):
         begin, end = NOW + 3600, NOW + 7200
         for words, done in ((f"tp 2 {NOW - 9} {end}", False), (f"tp 2 {end} {begin}", False),
                             (f"tp 1 {begin} {end}", False), (f"luck 2 {begin} {end}", False),
-                            (f"tp 3 {begin} {end}", True), (f"rating 2 {begin} {end}", True)):
+                            (f"tp 3 {begin} {end}", True), (f"tp 2 {begin} {end}", True),
+                            (f"rating 2 {begin} {end}", True)):
             self.assertEqual(self.deed(0, f"event {words}"), done, words)
         brought, last = [], (0, START_POINTS)
         for time in begin - 1, begin, end - 1, end:

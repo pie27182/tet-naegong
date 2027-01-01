@@ -157,7 +157,7 @@ def bring(profile: Profile, mode: Mode, place: int, figures: Figures | None, gai
           host: bool, events=()) -> Result:
     """What a game brings a player whose place in it is worth so much 내공."""
     def times(what: str) -> int:
-        return math.prod(event.times for event in events if event.what == what)
+        return max((event.times for event in events if event.what == what), default=1)
 
     before, items, bonus, points = replace(profile.record), profile.effects, 0, 0
     if figures:
