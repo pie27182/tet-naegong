@@ -20,8 +20,7 @@ Every rule says where it comes from:
 - A guild is its name: whoever enters the same one is in it, too. *ours*: how a guild was founded and
   joined, only Hangame's web site told.
 - A profile shows a school's name and the player's rank in it, or "No school" and "--" (0x0047C1D0);
-  the client has no message to set either. *client*. Who sets a school, and its rank, is *ours*:
-  Hangame's event page registered schools.
+  the client has no message to set either. *client*. The web site did: see Schools.
 - What counts by the day begins anew at six in the morning in Seoul, for those who are
   online too. *client*: a text of its (5260) lets games won for the day last until 06:00
 
@@ -179,6 +178,19 @@ waits in the receiver's gift box for up to a year. *client*
 
 **Happy Cubes** (해피큐브). A player may win one in a game. A hammer opens it, and the prize goes to the
 gift box. The prizes are the client's; the dearer, the rarer is *ours*.
+
+## Schools, attendance and rankings
+
+None of this is in the client but the school in the profile. It adds to the rules of the game and changes none.
+
+- A player enters one school, of four kinds, and can change it after 30 days. *site*
+- A school gets 1% of the 내공 that its players win while they are in it; what they lose takes nothing
+  from it. All begin at 0 each month, and the three best of each kind go into the hall of fame. *site*
+- The three who won most for a school are its MVPs. *site*
+- One game makes a day of attendance, and ten games a T-stamp. *site* The gifts after 10, 20 and
+  28 days are the client's title and emblems for attendance; the numbers of days are *ours*.
+- 일일랭킹 is the 내공 won since 06:00. 이색랭킹 has speed, attack and wins for three groups of
+  grades. *site* Where the groups begin is *ours*. So is that a month begins at 06:00, too.
 
 ## Not known
 

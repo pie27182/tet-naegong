@@ -16,6 +16,12 @@ LEAVE_LOSS = 50                 # what leaving a game costs, besides the place
 PLUS_HOST_BONUS = 20            # % more for the host of a plus room
 SUPER_HOST_BONUS = 50           # and of a super room
 
+# The web site's: schools, attendance, T-stamps.
+SCHOOL_DAYS = 30                # until a player may enter another school
+ATTENDANCE = {                  # gifts for so many days with a game in a month
+    10: "PD0TT30065D030", 20: "PD0TT20055D030", 28: "PD0TT20056D030"}
+STAMP_GAMES = 10                # that bring a stamp
+
 DAILY_ROOMS = 7                 # rooms a player may create without a room host item
 GIFT_DAYS = 365                 # how long the gift box keeps a gift; the client hides older ones
 CLUB_LEAST = 100                # TP that joining a club costs, whatever comes back for the days

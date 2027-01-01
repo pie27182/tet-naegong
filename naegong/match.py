@@ -163,5 +163,7 @@ def bring(profile: Profile, mode: Mode, place: int, figures: Figures | None, gai
     else:
         profile.record.count(False)
     reward = profile.add_rating(gain + bonus)
+    if figures:
+        profile.attend(gain + bonus)
     return Result(place, figures, before, replace(profile.record), bonus, points, reward,
                   items, profile.emblem)

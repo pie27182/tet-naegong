@@ -10,7 +10,7 @@ from unittest import mock
 import gibo
 
 import naegong
-from naegong import Book, match
+from naegong import Book, match, ranks
 from naegong.goods import CUBE, EMBLEM, PRODUCTS, TITLE
 from naegong.match import Figures, Match, Mode
 from naegong.missions import MISSIONS
@@ -338,6 +338,68 @@ class ProfileTest(unittest.TestCase):
             bests[mode] = [value for value, _ in profile.solo[mode].top]
         self.assertEqual(bests, {0: [300, 200, 100, 50, 50], 1: [7000, 9000]})
         self.assertEqual([solo.plays for solo in profile.solo], [6, 3, 0])
+
+
+class SiteTest(unittest.TestCase):
+    """What the web site shows: schools, attendance, the day's ranking."""
+    DAY = 86400
+
+    def player(self, key, **values):
+        return naegong.Player(key, key, key, profile=Profile(**values))
+
+    def test_a_school(self):
+        profile = Profile()
+        profile.update(NOW)                                     # the first of January 2027
+        profile.attend(500)                                     # before it is in a school
+        profile.enter_school("high", "서울 고등학교")
+        for kind, name in ("middle", "다른중학교"), ("kindergarten", "x"), ("high", ""):
+            with self.assertRaises(Refused):
+                profile.enter_school(kind, name)
+        for gained in 300, -40, 20:
+            profile.attend(gained)
+        self.assertEqual(profile.schools, {"2027-01": {"high 서울 고등학교": 320}})
+        profile.update(NOW + 31 * self.DAY)
+        profile.enter_school("middle", "다른중학교")
+        profile.attend(7)
+        self.assertEqual(profile.schools["2027-02"], {"middle 다른중학교": 7})
+        self.assertEqual(Profile.load(profile.dump(), profile.now), profile)
+
+    def test_attendance(self):
+        profile = Profile()
+        for day in range(40):
+            profile.update(NOW + day * self.DAY)
+            profile.solo_game(0, 5)
+            if day == 8:
+                with self.assertRaises(Refused):
+                    profile.take_attendance(10, "x")
+            if day == 9:
+                profile.take_attendance(10, "x")
+                with self.assertRaises(Refused):
+                    profile.take_attendance(10, "x")
+        self.assertEqual([gift.code for gift in profile.gifts], ["PD0TT30065D030"])
+        self.assertEqual((len(profile.days), len(profile.month)), (40, 9))
+        profile.update(NOW + 70 * self.DAY)
+        profile.attend()
+        self.assertEqual(sorted({day[:7] for day in profile.days}), ["2027-02", "2027-03"])
+
+    def test_rankings(self):
+        month, day = "2027-01", "2027-01-02"
+        a = self.player("a", school_kind="high", school="S", schools={month: {"high S": 500}},
+                        days={day: naegong.profile.Day(3, 70, 0)}, record=Record(wins=5))
+        b = self.player("b", school_kind="high", school="S", schools={month: {"high S": 900}},
+                        record=Record(rating=30_000, wins=9))
+        c = self.player("c", school_kind="high", school="T", schools={month: {"high S": 100}})
+        d = self.player("d", school_kind="high", school="S")
+        all = [a, b, c, d]
+        self.assertEqual(ranks.schools(all, month)["high"], [
+            ("high", "S", 15, 3, ["b", "a", "c"]), ("high", "T", 0, 1, [])])
+        self.assertEqual(len(ranks.schools(all, month, now=False)["high"]), 1)
+        self.assertEqual([(one.key, won) for one, won in ranks.students(all, month, "high", "S")],
+                         [("b", 900), ("a", 500), ("c", 100), ("d", 0)])
+        self.assertEqual([ranks.school_rank(all, month, one) for one in all], [2, 1, 0, 0])
+        self.assertEqual(ranks.daily(all, day), [(a, 70)])
+        self.assertEqual([ranks.figures(all, "wins", group) for group in range(3)],
+                         [[(a, 5)], [(b, 9)], []])
 
 
 class BookTest(unittest.TestCase):
