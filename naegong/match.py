@@ -9,6 +9,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from enum import Enum, auto
+from typing import NamedTuple
 
 from .settings import (GOLD_COIN_TP, HOST_TP, PLUS_HOST_BONUS, SHORTEST_GAME,
                         SUPER_HOST_BONUS, WIN_TP)
@@ -54,6 +55,14 @@ class Result:
     emblem: str
 
 
+class Event(NamedTuple):
+    """The games that begin in its time bring more."""
+    what: str                   # "rating", the 내공 won, or "tp"
+    times: int                  # so many times as much
+    begin: int                  # Unix time
+    end: int
+
+
 class Match:
     def __init__(self, mode: Mode, teams: dict, host):
         self.mode = mode
@@ -63,6 +72,7 @@ class Match:
         self.out: dict = {}                 # who is out, in this order: Figures, None if gone
         self.results: dict = {}             # by player, once booked
         self.cubes: set = set()             # who won a Happy Cube
+        self.events: list[Event] = []       # in whose time it began
         self.started = time.monotonic()
         self.seconds = 0.0                  # until somebody was out last
 
@@ -140,23 +150,26 @@ class Match:
             sides[its].append(self.ratings[other])
         gain = change(self.ratings[player], place, sides, left=figures is None)
         return lobby.bring(self, player.account, lambda profile: bring(
-            profile, self.mode, place, figures, gain, player is self.host))
+            profile, self.mode, place, figures, gain, player is self.host, self.events))
 
 
 def bring(profile: Profile, mode: Mode, place: int, figures: Figures | None, gain: int,
-          host: bool) -> Result:
+          host: bool, events=()) -> Result:
     """What a game brings a player whose place in it is worth so much 내공."""
+    def times(what: str) -> int:
+        return max((event.times for event in events if event.what == what), default=1)
+
     before, items, bonus, points = replace(profile.record), profile.effects, 0, 0
     if figures:
         percent = (0 if not host else SUPER_HOST_BONUS if SUPER_HOST in items
                    else PLUS_HOST_BONUS if PLUS_HOST in items else 0)
-        if gain > 0 and items & RATING_TIME:
-            gain *= 2
+        if gain > 0:
+            gain *= times("rating") * (2 if items & RATING_TIME else 1)
         bonus = max(gain, 0) * percent // 100
         points = WIN_TP + 1 - place + (HOST_TP if percent else 0)
         if profile.emblem == GOLD_COIN:
             points = math.ceil(points * (100 + GOLD_COIN_TP) / 100)
-        points = profile.earn(points)
+        points = profile.earn(points * times("tp"))
         profile.record.count(place == 1, figures.max_combo)
         if mode is Mode.NO_ITEMS and figures.lines >= 5:    # as the client measures
             profile.record.measure(figures.speed, figures.attack_speed)

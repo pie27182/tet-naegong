@@ -179,6 +179,16 @@ waits in the receiver's gift box for up to a year. *client*
 **Happy Cubes** (해피큐브). A player may win one in a game. A hammer opens it, and the prize goes to the
 gift box. The prizes are the client's; the dearer, the rarer is *ours*.
 
+## Events
+
+There are none until an operator makes one: the games that begin in its time bring so many times the TP,
+or the 내공 that is won. The original had such evenings, from 8 to 11: 타임이벤트 doubled either, 타임서비스
+gave up to four times the 내공. *client*: its pictures
+
+An event is a deed made before it begins, so what has been played stays as it was. Of two at the same
+time the larger one counts. The emblems and titles of the original's events, for 0 TP in the client's
+catalogue, are not in the shop: an operator can give them.
+
 ## Schools, attendance and rankings
 
 None of this is in the client but the school in the profile. It adds to the rules of the game and changes none.

@@ -1,5 +1,4 @@
-"""The rules are tested as tet4-server tests them (tests/test_rules.py there); after that, that the
-records of games and deeds give the same as playing them did."""
+"""The rules; after that, that the records of games and deeds give the same as playing them did."""
 import random
 import unittest
 from collections import defaultdict
@@ -434,6 +433,7 @@ class BookTest(unittest.TestCase):
             player.profile.update(self.lobby.now)
         with mock.patch.object(match.time, "monotonic", lambda: self.lobby.now):
             game = Match(mode, dict(zip(those, teams)), those[0] if host else None)
+            game.events = self.book.events_at(start)
             seats = {player: gibo.Seat(number, team, self.KEYS[player.account], "-", player.name)
                      for number, (player, team) in enumerate(zip(those, teams), 1)}
             for player in dice.sample(those, len(those)):
@@ -495,7 +495,11 @@ class BookTest(unittest.TestCase):
                 profile.record.rating, profile.points = rating, 20000
                 profile.record.best_grade = grade(rating)
         dice = random.Random(1)
-        for _ in range(1500):
+        for turn in range(1500):
+            if turn % 100 == 0:
+                begin = self.lobby.now + 1
+                self.assertTrue(self.deed(0, f"event {('tp', 'rating')[turn // 100 % 2]} 2 "
+                                             f"{begin} {begin + 500_000}"))
             teams = dice.choice([[0, 0], [0] * 3, [0] * 6, [1, 2], [1, 1, 2, 2], [1, 2, 3, 0],
                                  [1, 1, 1, 2, 2, 2]])
             self.play(dice, dice.choice(list(Mode)), teams, dice.random() < .8)
@@ -588,6 +592,31 @@ class BookTest(unittest.TestCase):
         self.assertEqual((own.guild, own.school, own.school_rank, own.rooms, own.emblem,
                           len(own.gifts), own.cubes),
                          ("Night Owls", "Seoul High", 7, 1, "T20000", 1, 0))
+
+    def test_an_event(self):
+        """What begins in its time brings more, and nothing else does."""
+        self.enter("alice", "bob")
+        begin, end = NOW + 3600, NOW + 7200
+        for words, done in ((f"tp 2 {NOW - 9} {end}", False), (f"tp 2 {end} {begin}", False),
+                            (f"tp 1 {begin} {end}", False), (f"luck 2 {begin} {end}", False),
+                            (f"tp 3 {begin} {end}", True), (f"tp 2 {begin} {end}", True),
+                            (f"rating 2 {begin} {end}", True)):
+            self.assertEqual(self.deed(0, f"event {words}"), done, words)
+        brought, last = [], (0, START_POINTS)
+        for time in begin - 1, begin, end - 1, end:
+            self.assertTrue(self.book.count(gibo.Record("items", time, "0" * 64, [
+                gibo.Seat(place, 0, self.KEYS[place - 1], "-", "x", place=place, ms=60000)
+                for place in (1, 2)], ms=60000)))
+            own = self.book.players[self.KEYS[0]].profile
+            brought.append((own.record.rating - last[0], own.points - last[1]))
+            last = own.record.rating, own.points
+        self.assertEqual(brought, [(10, 6), (20, 18), (20, 18), (10, 6)])
+
+    def test_the_goods_of_events(self):
+        self.enter("alice")
+        self.assertFalse(self.deed(0, "buy PD0TT20034U000 1"))
+        self.assertTrue(self.deed(0, "grant-item PD0TT20034U000"))
+        self.assertTrue(self.deed(0, "wear T20034 -"))
 
     def test_single_mode(self):
         self.enter("alice")

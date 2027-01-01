@@ -130,6 +130,20 @@ PD0TT30075  D000:200   인기쟁이
 PD0TT30076  D000:200   마당발
 PD0TT30077  D000:200   슈퍼스타
 
+# What players got for taking part in the original's events: its catalogue has them for 0 TP. The
+# shop does not sell them, but an operator can give them.
+[events]
+PD0TT20027  D030:0     루돌프
+PD0TT20033  U000:0     TERA
+PD0TT20034  U000:0     옥동자
+PD0TT20035  U000:0     옥동녀
+PD0TT20057  D000:0     2010서울디자인한마당
+PD0TT20061  D030:0     출첵이벤트
+PD0TT30013  D030:0     HappyChristmas
+PD0TT30026  U000:0     TERA매니아
+PD0TT30027  U000:0     초보운전
+PD0TT30028  U000:0     설날에도 테트리스!
+
 [cube]
 PF0FT10004  D001:100 D003:250 D007:750 D030:1750  unlimited hold
 PF0FT10005  D001:60 D003:150 D007:350 D030:750  next
