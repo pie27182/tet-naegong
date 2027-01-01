@@ -1,0 +1,18 @@
+[build-system]
+requires = ["flit_core >= 3.4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "tet-naegong"
+version = "1"
+description = "The rules of Hangame Tetris: rating, grades, TP and the shop, counted from signed records"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">= 3.10"
+dependencies = ["tet-gibo @ git+https://github.com/pie27182/tet-gibo"]
+
+[project.scripts]
+naegong = "naegong.__main__:main"
+
+[tool.flit.module]
+name = "naegong"
