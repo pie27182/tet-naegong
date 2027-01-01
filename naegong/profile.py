@@ -245,7 +245,7 @@ class Profile:
         return points
 
     def pay(self, product: Product, quantity: int) -> None:
-        if product.price * quantity > self.points or product.tab == "cube":
+        if product.price * quantity > self.points or product.tab in ("events", "cube"):
             raise Refused
         self.points -= product.price * quantity
 

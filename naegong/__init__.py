@@ -1,5 +1,5 @@
-"""naegong (내공): what games and deeds make of the players. The rules are those of tet4-server;
-this counts by them from gibo records, so that whoever has the same records has the same ranking."""
+"""naegong (내공): what games and deeds make of the players, by RULES.md. It is counted from gibo
+records, so that whoever has the same records has the same ranking."""
 import re
 from collections import defaultdict
 from copy import deepcopy
@@ -9,15 +9,16 @@ import gibo
 
 from . import match
 from .goods import HAMMER, NICKNAME_CHANGE, PRODUCTS
-from .match import Figures, Match, Mode, Result, bring
+from .match import Event, Figures, Match, Mode, Result, bring
 from .profile import Profile, Refused
 from .rating import GRADES, change, grade
 
-__all__ = ("GRADES", "Book", "Figures", "Match", "Mode", "Player", "Profile", "Refused", "Result",
-           "change", "counting", "grade")
+__all__ = ("GRADES", "Book", "Event", "Figures", "Match", "Mode", "Player", "Profile", "Refused",
+           "Result", "change", "counting", "grade")
 
 MODES = dict(zip(gibo.MODES, Mode))
 COUNT = re.compile("[1-9][0-9]{0,8}")
+TIME = "[0-9]{10}"
 
 
 @dataclass
@@ -41,6 +42,7 @@ class Book:
     def __init__(self):
         self.players: dict[str, Player] = {}        # by key
         self.names: dict[str, str] = {}             # the key that has one of Player.names
+        self.events: list[Event] = []
 
     def player(self, key: str, now: float) -> Player:
         """As it is then. Time does not go back: a game counts from its start, and ends later."""
@@ -70,7 +72,7 @@ class Book:
         for seat in record.seats:
             ratings[seat.key] = self.player(seat.key, record.time).profile.record.rating
             sides[seat.place].append(ratings[seat.key])
-        mode, counts = MODES[record.mode], not void(record)
+        mode, counts, events = MODES[record.mode], not void(record), self.events_at(record.time)
         for seat in record.seats:
             ms = record.ms
             if mode not in (Mode.RACE, Mode.PAINTING):      # its place was certain before the end
@@ -84,8 +86,12 @@ class Book:
                     lines=seat.lines, speed=seat.speed / 1000, attack_lines=seat.sent,
                     attack_speed=seat.attack / 1000, max_combo=seat.combo)
                 gain = change(ratings[seat.key], seat.place, sides, left)
-                bring(profile, mode, seat.place, figures, gain, seat.seat == record.host)
+                bring(profile, mode, seat.place, figures, gain, seat.seat == record.host, events)
         return counts
+
+    def events_at(self, time: int) -> list[Event]:
+        """For a game that begins then, and so is counted after their deeds."""
+        return [event for event in self.events if event.begin <= time < event.end]
 
     def deed(self, record: gibo.Record) -> None:
         """What a player does between games: all of it, or nothing."""
@@ -142,6 +148,11 @@ class Book:
                 profile.take_attendance(count(days), player.name)
             case ("post" | "reply" | "like" | "hide" | "vote" | "poll" | "remove"), _ if name:
                 pass                        # for the boards, which gate has
+            case "event", [("rating" | "tp") as what, times, begin, end]:
+                event = Event(what, count(times, "[2-9]"), count(begin, TIME), count(end, TIME))
+                if not record.time < event.begin < event.end:       # what has been stays as it is
+                    raise Refused
+                self.events.append(event)
             case "grant-tp", [amount]:
                 profile.points += count(amount)
             case "grant-cubes", [amount]:

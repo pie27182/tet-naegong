@@ -1,12 +1,13 @@
 # tet-naegong
 
 내공: the rules of Hangame Tetris, as `Tet4.exe` 1.3.4 shows them. What a game brings, the 26 grades, TP,
-the shop, clubs, missions and Happy Cubes: [RULES.md](RULES.md) has them all, and how we know them. They
-are the rules of [tet4-server], and so is the code: `rating.py`, `goods.py`, `missions.py`, `profile.py`,
-`match.py` and `goods.txt`.
+the shop, clubs, missions and Happy Cubes: [RULES.md](RULES.md) has them all, and how we know them.
 
-What is new is that they can be counted from [gibo] records. Places that have the same records have
-the same players, with the same 내공, TP and things, and no place is the main one.
+Everything is counted from [gibo] records. Places that have the same records have the same players, with the
+same 내공, TP and things, and no place is the main one.
+
+**Here:** what players have, and why. **Not here:** sockets, messages and accounts ([gate]), files and other places
+([bang]), the game on the field ([mino]).
 
     naegong FILE...         the ranking
 
@@ -21,7 +22,18 @@ Python 3.10 or later, [tet-gibo][gibo], and nothing else:
 
     pip install git+https://github.com/pie27182/tet-naegong
 
-`ranks.py` has the rankings of the original's web site: schools, the day's, and those of speed, attack and wins.
+| `naegong/` | |
+|---|---|
+| `settings.py`, `goods.txt` | the numbers, and what the shop sells |
+| `rating.py`, `match.py` | 내공 and grades; places, what a game brings, events |
+| `profile.py`, `goods.py`, `missions.py` | what a player has, buys and wears |
+| `__init__.py` | the players, counted from records: games and deeds |
+| `ranks.py` | the rankings of the original's web site: schools, the day's, speed, attack and wins |
+| `test.py` | `python3 -m unittest` |
+
+**To change a rule** remember that all records are counted with it, those of last year too. A new price or number
+changes what players have had, and servers with different ones disagree. So let it begin at a date that
+`profile.now` is compared with, and tell everyone who keeps a server.
 
 ## Deeds
 
@@ -44,9 +56,14 @@ Nobody else can have a name that is taken: [bang] sees to that. What a player do
 | `attend N` | the gift for N days with a game in this month |
 | `post`, `reply`, `like`, `hide`, `vote` and, from an operator, `poll`, `remove` | for the boards of the web site. They count for nothing here: gate's `board.py` reads them |
 | `grant-tp N`, `grant-cubes N`, `grant-item GOOD` | from an operator |
+| `event tp N BEGIN END`, `event rating N BEGIN END` | from an operator: games that begin between these two Unix times bring N times the TP, or the 내공 won. N is 2 to 9 |
 
 Who seals records is believed, so a place counts only those of judges whom it trusts.
 
-[tet4-server]: https://github.com/pie27182/tet4-server
+A part of [tet-pcbang](https://github.com/pie27182/tet-pcbang), which has the map and [the rules for changes][rules].
+
+[mino]: https://github.com/pie27182/tet-mino
 [bang]: https://github.com/pie27182/tet-bang
 [gibo]: https://github.com/pie27182/tet-gibo
+[gate]: https://github.com/pie27182/tet-gate
+[rules]: https://github.com/pie27182/tet-pcbang/blob/main/CONTRIBUTING.md
