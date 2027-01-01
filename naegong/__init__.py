@@ -7,11 +7,11 @@ from dataclasses import dataclass, field
 
 import gibo
 
+from . import match
 from .goods import HAMMER, NICKNAME_CHANGE, PRODUCTS
 from .match import Figures, Match, Mode, Result, bring
 from .profile import Profile, Refused
 from .rating import GRADES, change, grade
-from .settings import SHORTEST_GAME
 
 __all__ = ("GRADES", "Book", "Figures", "Match", "Mode", "Player", "Profile", "Refused", "Result",
            "change", "counting", "grade")
@@ -48,8 +48,9 @@ class Book:
         player.profile.update(max(now, player.profile.now))
         return player
 
-    def count(self, record: gibo.Record) -> bool:
-        """One more, in the order of counting(). Whether it has changed anything."""
+    def count(self, record: gibo.Record, out: set[int] | None = None) -> bool:
+        """One more, in the order of counting(). Whether it has changed anything. Of a game that
+        still goes on only the seats count that are out, as their places are certain."""
         if record.mode == "deed":
             try:
                 self.deed(record)
@@ -62,9 +63,9 @@ class Book:
                 gibo.SINGLE.index(record.mode),
                 seat.score if record.mode != "forty" else seat.ms if seat.lines >= 40 else 0)
             return True
-        return self.game(record)
+        return self.game(record, out)
 
-    def game(self, record: gibo.Record) -> bool:
+    def game(self, record: gibo.Record, out: set[int] | None) -> bool:
         ratings, sides = {}, defaultdict(list)
         for seat in record.seats:
             ratings[seat.key] = self.player(seat.key, record.time).profile.record.rating
@@ -77,7 +78,7 @@ class Book:
                          or seat.team and other.team == seat.team)
             profile = self.player(seat.key, record.time + ms // 1000).profile
             profile.cubes += seat.cube
-            if counts:
+            if counts and (out is None or seat.seat in out):
                 left = seat.how == "left"
                 figures = None if left else Figures(
                     lines=seat.lines, speed=seat.speed / 1000, attack_lines=seat.sent,
@@ -170,7 +171,7 @@ def count(number: str, form=COUNT) -> int:
 def void(record: gibo.Record) -> bool:
     """As Match.void has it."""
     stayed = [seat for seat in record.seats if seat.how != "left"]
-    return record.ms < SHORTEST_GAME * 1000 or (
+    return record.ms < match.SHORTEST_GAME * 1000 or (
         all(seat.team for seat in record.seats)
         and sum(seat.lines for seat in stayed) <= len(record.seats)
         and not (record.mode == "race" and any(seat.score for seat in stayed)))

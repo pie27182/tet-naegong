@@ -3,7 +3,6 @@ records of games and deeds give the same as playing them did."""
 import random
 import unittest
 from collections import defaultdict
-from contextlib import contextmanager
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest import mock
@@ -27,11 +26,10 @@ class Lobby:
     def __init__(self):
         self.now, self.players = NOW, {}
 
-    @contextmanager
-    def changing(self, name):
+    def bring(self, game, name, bring):
         profile = self.players[name].profile
         profile.update(self.now)
-        yield [profile]
+        return bring(profile)
 
 
 def Player(account, name="", gender="M", profile=None):
@@ -371,8 +369,7 @@ class BookTest(unittest.TestCase):
         self.lobby.now += dice.randrange(5, 40000)
         start, those = self.lobby.now, dice.sample(list(self.lobby.players.values()), len(teams))
         for player in those:
-            with self.lobby.changing(player.account):
-                pass
+            player.profile.update(self.lobby.now)
         with mock.patch.object(match.time, "monotonic", lambda: self.lobby.now):
             game = Match(mode, dict(zip(those, teams)), those[0] if host else None)
             seats = {player: gibo.Seat(number, team, self.KEYS[player.account], "-", player.name)
@@ -393,7 +390,9 @@ class BookTest(unittest.TestCase):
                     if mode is Mode.PAINTING:
                         figures.percent = dice.random()
                 game.drop(player, figures)
-                game.book(self.lobby)
+                certain = game.book(self.lobby)
+                if certain and not game.over:
+                    self.same_so_far(game, seats, start)
         for player, place in game.places().items():
             seats[player].place = place
         record = gibo.Record(gibo.MODES[list(Mode).index(mode)], start, "0" * 64,
@@ -402,6 +401,20 @@ class BookTest(unittest.TestCase):
         gibo.parse(record.write())
         self.records.append(record)
         self.assertEqual(self.book.count(record), not game.void)
+
+    def same_so_far(self, game, seats, start):
+        """Those that are out have what they will have when the record is whole."""
+        for player, place in game.places().items():
+            seats[player].place = place
+        record = gibo.Record(gibo.MODES[list(Mode).index(game.mode)], start, "0" * 64,
+                             list(seats.values()), int(game.host is not None),
+                             ms=(self.lobby.now - start) * 1000)
+        book = deepcopy(self.book)
+        book.count(record, {seats[player].seat for player in game.results})
+        for player in game.teams:
+            counted = book.players[self.KEYS[player.account]].profile
+            self.assertEqual((counted.record, counted.points),
+                             (player.profile.record, player.profile.points))
 
     def same(self):
         for number, player in self.lobby.players.items():

@@ -139,8 +139,8 @@ class Match:
         for other, its in places.items():
             sides[its].append(self.ratings[other])
         gain = change(self.ratings[player], place, sides, left=figures is None)
-        with lobby.changing(player.account) as [profile]:
-            return bring(profile, self.mode, place, figures, gain, player is self.host)
+        return lobby.bring(self, player.account, lambda profile: bring(
+            profile, self.mode, place, figures, gain, player is self.host))
 
 
 def bring(profile: Profile, mode: Mode, place: int, figures: Figures | None, gain: int,
