@@ -34,8 +34,9 @@ Every rule says where it comes from:
   wants a password or a friends' room gets another.
 - A friends' room is open to the friends of its host and to the invited. *ours*: the original had
   links for it, which its web site made.
-- A player may create 7 rooms a day, and any number with one of the items T10003, T10006 and
-  T10014. *client*
+- A player may create 12 rooms a day on this server (*ours*, up from 7), and any number with
+  T10003, T10006 or T10014. The client reads the allowance from `Channel_OrderTypeDayCntInfoTetrisToC`
+  and uses it to show the counter (0x00491A43) and allow creation (0x00491830). *client*
 - Only the host starts a game, even one who watches it. *client*: the others may vote to send away a
   host who does not start (10166)
 - Who created the room is its host. When the host leaves, the next seat is (*ours*), and the room is
@@ -137,9 +138,14 @@ to the usual match TP. A counted multiplayer match qualifies for each finisher w
 cleared a Race goal block or completed at least 1% in Painting. The day is the day the match began,
 reset at 06:00 Seoul. Earlier matches give exactly what they gave before.
 
-At 4 ordinary TP per match, 30, 40 or 60 qualifying matches in a day bring 220, 360 or 740 TP.
-At that pace the 19,800 TP Super Pack costs 86, 53 or 26 playing days from the 1,000 TP starting
-balance, before other earnings and purchases. The 2,000 TP in the pack comes after buying it.
+**Daily streak** (*ours*). From the same date, the first qualifying match on consecutive days adds
+10, 15, 20, 25, 30, 40 and 60 TP. After day seven, or after a day without a qualifying match, the
+next qualifying day starts at 10 TP. This is 200 TP in a full cycle and shares the daily allowance.
+The calendar's monthly item gifts are counted separately.
+
+At 4 ordinary TP per match, 30, 40 or 60 qualifying matches in a day bring 220, 360 or 740 TP before
+the streak. The 19,800 TP Super Pack takes 76, 49 or 25 consecutive playing days at those paces,
+starting with 1,000 TP and saving all earnings. The 2,000 TP in the pack comes after buying it.
 
 ## Records
 

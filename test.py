@@ -208,7 +208,8 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(finish(Figures()), 1)
         self.assertEqual(finish(Figures(percent=0.009), Mode.PAINTING), 1)
         self.assertEqual(profile.play_games, 0)
-        self.assertEqual([finish() for _ in range(29)], [1] * 29)
+        self.assertEqual(finish(), 11)
+        self.assertEqual([finish() for _ in range(28)], [1] * 28)
         self.assertEqual(finish(Figures(cleared=1), Mode.RACE), 101)
         self.assertEqual([finish() for _ in range(9)], [1] * 9)
         self.assertEqual(finish(Figures(percent=0.01), Mode.PAINTING), 101)
@@ -216,8 +217,22 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(finish(), 301)
         self.assertEqual(finish(), 1)
         profile.update(PLAY_TP_FROM + 86400)
-        self.assertEqual(finish(began=PLAY_TP_FROM + 86400), 1)
+        self.assertEqual(finish(began=PLAY_TP_FROM + 86400), 16)
         self.assertEqual(profile.play_games, 1)
+
+    def test_a_week_of_play_and_a_missed_day(self):
+        profile = Profile()
+        for day, reward in enumerate((10, 15, 20, 25, 30, 40, 60, 10, 15)):
+            began = PLAY_TP_FROM + day * 86400
+            profile.update(began)
+            for expected in (6 + reward, 6):
+                result = match.bring(profile, Mode.ITEMS, 1, Figures(lines=1), 0, False, began=began)
+                self.assertEqual(result.points, expected)
+            profile = Profile.load(profile.dump(), began)
+        began += 2 * 86400
+        profile.update(began)
+        result = match.bring(profile, Mode.ITEMS, 1, Figures(lines=1), 0, False, began=began)
+        self.assertEqual((result.points, profile.play_streak), (16, 1))
 
 
 class ProfileTest(unittest.TestCase):

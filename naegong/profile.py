@@ -8,7 +8,7 @@ from itertools import accumulate
 import gibo
 
 from .settings import (ATTENDANCE, CLUB_LEAST, DAILY_POINTS, DAILY_ROOMS, GIFT_DAYS, GRADE_REWARD,
-                       PLAY_TP, SCHOOL_DAYS, START_POINTS)
+                       PLAY_TP, SCHOOL_DAYS, START_POINTS, STREAK_TP)
 from .goods import (ADDED_RATING, CUBE, EMBLEM, GRADE_EMBLEM, HAMMER, LIMITS, NO_RATING,
                     PRODUCTS, RECORD_ERASER, ROOM_HOSTS, SLOTS, THIRTY_DAYS, TITLE, Product)
 from .missions import MISSION_OF, MISSIONS
@@ -131,6 +131,7 @@ class Profile:
     now: float = field(default=0, compare=False)        # when this is how it stands
     play_day: str = ""          # the day the last game with progress began
     play_games: int = 0
+    play_streak: int = 0
 
     @classmethod
     def load(cls, text: str, now: float) -> "Profile":
@@ -249,9 +250,11 @@ class Profile:
     def play_bonus(self, began: int) -> int:
         day = gibo.day(began)
         if self.play_day != day:
+            previous = self.play_streak if self.play_day == gibo.day(began - 86400) else 0
+            self.play_streak = previous % len(STREAK_TP) + 1
             self.play_day, self.play_games = day, 0
         self.play_games += 1
-        return PLAY_TP.get(self.play_games, 0)
+        return STREAK_TP[self.play_streak - 1] if self.play_games == 1 else PLAY_TP.get(self.play_games, 0)
 
     def pay(self, product: Product, quantity: int) -> None:
         if product.price * quantity > self.points or product.tab in ("events", "cube"):
