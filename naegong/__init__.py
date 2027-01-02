@@ -84,9 +84,11 @@ class Book:
                 left = seat.how == "left"
                 figures = None if left else Figures(
                     lines=seat.lines, speed=seat.speed / 1000, attack_lines=seat.sent,
-                    attack_speed=seat.attack / 1000, max_combo=seat.combo)
+                    attack_speed=seat.attack / 1000, max_combo=seat.combo,
+                    cleared=seat.score, percent=seat.score / 100)
                 gain = change(ratings[seat.key], seat.place, sides, left)
-                bring(profile, mode, seat.place, figures, gain, seat.seat == record.host, events)
+                bring(profile, mode, seat.place, figures, gain, seat.seat == record.host, events,
+                      began=record.time)
         return counts
 
     def events_at(self, time: int) -> list[Event]:
