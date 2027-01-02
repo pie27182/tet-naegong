@@ -16,7 +16,8 @@ Every rule says where it comes from:
 - An account has a name, a password and a gender. Its player has a nickname, which is what others
   see: 4 to 12 bytes of letters, digits and Hangul, a syllable being two. *client*
 - A player is in one place only: a second login is refused. *client*: a text of its (10110)
-- A new player has 1,000 TP (*client*: what Season 2 gave everyone) and 0 내공 (*video*).
+- A new player has 1,000 TP (*ours*: the [Season 2 launch gift](https://navercorp.com/media/pressReleasesDetail?seq=27804)
+  made a starting balance) and 0 내공 (*video*).
 - A guild is its name: whoever enters the same one is in it, too. *ours*: how a guild was founded and
   joined, only Hangame's web site told.
 - A profile shows a school's name and the player's rank in it, or "No school" and "--" (0x0047C1D0);
@@ -127,6 +128,18 @@ That is 11 for each pair of six equal players, and 33 between two equal teams of
 - After 2,000 TP in a day a game brings 1. *client*
 - A grade reached for the first time brings 50. *client*, the number *ours*: the window has
   room for two digits
+
+**Time Service TP.** The original's `Images/timeservice/PopupTimeServiceBG3.png` and `PieBoard.png`
+show extra 100, 200 and 500 TP at 30, 40 and 60 matches during its evening service. From 2027-01-16
+06:00 Seoul these are daily totals earned at any hour (*ours*): add 100, 100 and 300 TP to the
+match at each mark. The bonus shares the 2,000 TP daily allowance and event multipliers apply only
+to the usual match TP. A counted multiplayer match qualifies for each finisher who cleared a line,
+cleared a Race goal block or completed at least 1% in Painting. The day is the day the match began,
+reset at 06:00 Seoul. Earlier matches give exactly what they gave before.
+
+At 4 ordinary TP per match, 30, 40 or 60 qualifying matches in a day bring 220, 360 or 740 TP.
+At that pace the 19,800 TP Super Pack costs 86, 53 or 26 playing days from the 1,000 TP starting
+balance, before other earnings and purchases. The 2,000 TP in the pack comes after buying it.
 
 ## Records
 

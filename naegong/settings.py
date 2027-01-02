@@ -9,6 +9,8 @@ WIN_TP = 6                      # the first place; each one after it brings 1 le
 HOST_TP = 1                     # more for the host of a plus or super room
 GOLD_COIN_TP = 5                # % more with the gold coin emblem shown
 GRADE_REWARD = 50               # for each grade reached for the first time
+PLAY_TP_FROM = 1800046800        # 2027-01-16 06:00 Seoul
+PLAY_TP = {30: 100, 40: 100, 60: 300}  # raise the day's bonus to 100, 200, then 500 TP
 
 # 내공, the rating.
 PLACE_RATING = 5                # below 영웅: a game, and as much for each player placed behind

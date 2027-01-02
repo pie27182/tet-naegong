@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from enum import Enum, auto
 from typing import NamedTuple
 
-from .settings import (GOLD_COIN_TP, HOST_TP, PLUS_HOST_BONUS, SHORTEST_GAME,
+from .settings import (GOLD_COIN_TP, HOST_TP, PLAY_TP_FROM, PLUS_HOST_BONUS, SHORTEST_GAME,
                         SUPER_HOST_BONUS, WIN_TP)
 from .goods import GOLD_COIN, PLUS_HOST, RATING_TIME, SUPER_HOST
 from .profile import Profile, Record
@@ -126,7 +126,7 @@ class Match:
             return 1, int(figures.percent * 100), -(figures.time // 1000), -figures.skips
         return 0, turn
 
-    def book(self, lobby) -> list:
+    def book(self, lobby, began: int = 0) -> list:
         """Keep what the game brings to those whose place is certain: to everyone when it is
         over, and before that, where the last one in wins, to a side that is out. Returns the
         players."""
@@ -137,10 +137,10 @@ class Match:
         players = [player for player in places if player not in self.results
                    and (self.teams[player] or player) not in playing]
         for player in players:
-            self.results[player] = self._book(lobby, player, places)
+            self.results[player] = self._book(lobby, player, places, began)
         return players
 
-    def _book(self, lobby, player, places: dict) -> Result:
+    def _book(self, lobby, player, places: dict, began: int) -> Result:
         place, figures, own = places[player], self.out[player], player.profile
         if self.void:
             return Result(place, figures, own.record, own.record, 0, 0, 0, own.effects,
@@ -150,11 +150,11 @@ class Match:
             sides[its].append(self.ratings[other])
         gain = change(self.ratings[player], place, sides, left=figures is None)
         return lobby.bring(self, player.account, lambda profile: bring(
-            profile, self.mode, place, figures, gain, player is self.host, self.events))
+            profile, self.mode, place, figures, gain, player is self.host, self.events, began=began))
 
 
 def bring(profile: Profile, mode: Mode, place: int, figures: Figures | None, gain: int,
-          host: bool, events=()) -> Result:
+          host: bool, events=(), *, began: int = 0) -> Result:
     """What a game brings a player whose place in it is worth so much 내공."""
     def times(what: str) -> int:
         return max((event.times for event in events if event.what == what), default=1)
@@ -169,7 +169,11 @@ def bring(profile: Profile, mode: Mode, place: int, figures: Figures | None, gai
         points = WIN_TP + 1 - place + (HOST_TP if percent else 0)
         if profile.emblem == GOLD_COIN:
             points = math.ceil(points * (100 + GOLD_COIN_TP) / 100)
-        points = profile.earn(points * times("tp"))
+        points *= times("tp")
+        if began >= PLAY_TP_FROM and (figures.lines > 0 or mode is Mode.RACE and figures.cleared > 0
+                                      or mode is Mode.PAINTING and figures.percent >= 0.01):
+            points += profile.play_bonus(began)
+        points = profile.earn(points)
         profile.record.count(place == 1, figures.max_combo)
         if mode is Mode.NO_ITEMS and figures.lines >= 5:    # as the client measures
             profile.record.measure(figures.speed, figures.attack_speed)

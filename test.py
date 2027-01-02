@@ -15,7 +15,7 @@ from naegong.match import Figures, Match, Mode
 from naegong.missions import MISSIONS
 from naegong.profile import FOR_EVER, Item, Profile, Record, Refused
 from naegong.rating import GRADES, change, grade
-from naegong.settings import DAILY_POINTS, GRADE_REWARD, LEAVE_LOSS, START_POINTS
+from naegong.settings import DAILY_POINTS, GRADE_REWARD, LEAVE_LOSS, PLAY_TP_FROM, START_POINTS
 
 NOW = 1798776635
 
@@ -194,6 +194,30 @@ class MatchTest(unittest.TestCase):
         self.assertEqual((alice.profile.points, alice.profile.earned),
                          (START_POINTS + GRADE_REWARD + 5, DAILY_POINTS))
         self.assertEqual(alice.profile.earn(20), 1)
+
+    def test_tp_for_playing_the_game(self):
+        profile = Profile()
+        profile.update(PLAY_TP_FROM)
+        active = Figures(lines=1)
+
+        def finish(figures=active, mode=Mode.NO_ITEMS, began=PLAY_TP_FROM):
+            return match.bring(profile, mode, 6, figures, 0, False, began=began).points
+
+        self.assertEqual(finish(began=PLAY_TP_FROM - 1), 1)
+        self.assertEqual(finish(None), 0)
+        self.assertEqual(finish(Figures()), 1)
+        self.assertEqual(finish(Figures(percent=0.009), Mode.PAINTING), 1)
+        self.assertEqual(profile.play_games, 0)
+        self.assertEqual([finish() for _ in range(29)], [1] * 29)
+        self.assertEqual(finish(Figures(cleared=1), Mode.RACE), 101)
+        self.assertEqual([finish() for _ in range(9)], [1] * 9)
+        self.assertEqual(finish(Figures(percent=0.01), Mode.PAINTING), 101)
+        self.assertEqual([finish() for _ in range(19)], [1] * 19)
+        self.assertEqual(finish(), 301)
+        self.assertEqual(finish(), 1)
+        profile.update(PLAY_TP_FROM + 86400)
+        self.assertEqual(finish(began=PLAY_TP_FROM + 86400), 1)
+        self.assertEqual(profile.play_games, 1)
 
 
 class ProfileTest(unittest.TestCase):
@@ -450,9 +474,10 @@ class BookTest(unittest.TestCase):
                     if mode is Mode.RACE:
                         figures.cleared = seat.score = dice.randrange(5)
                     if mode is Mode.PAINTING:
-                        figures.percent = dice.random()
+                        seat.score = dice.randrange(100)
+                        figures.percent = seat.score / 100
                 game.drop(player, figures)
-                certain = game.book(self.lobby)
+                certain = game.book(self.lobby, began=start)
                 if certain and not game.over:
                     self.same_so_far(game, seats, start)
         for player, place in game.places().items():
